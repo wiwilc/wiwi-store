@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WIWI STORE | Recarga Free Fire</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:#fff;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:520px;margin:25px auto}
+header{text-align:center;margin-bottom:20px}
+h1{color:#ff9d00;margin-bottom:6px}
+.sub{color:#bbb;margin-top:0}
+.card{background:#1c1e23;border:1px solid #30333a;border-radius:16px;padding:20px;margin:14px 0}
+label{display:block;margin:13px 0 6px;font-weight:bold}
+input,select,button{width:100%;padding:14px;border:0;border-radius:9px;font-size:16px}
+input,select{background:#30333a;color:#fff;outline:1px solid #45474c}
+button{background:#ff9800;color:#111;font-weight:bold;margin-top:18px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.package{display:flex;align-items:center;justify-content:space-between;background:#292c32;padding:13px;border-radius:10px;margin:9px 0}
+.price{color:#ffb13b;font-weight:bold}
+#message{white-space:pre-wrap;line-height:1.45}
+.note{font-size:13px;color:#aaa;line-height:1.5}
+.hidden{display:none}
+.paybox{background:#292c32;border:1px solid #ff9800;border-radius:12px;padding:16px;margin-top:16px}
+.paynumber{font-size:25px;font-weight:bold;letter-spacing:1px;color:#ffb13b}
+.secondary{background:#454950;color:#fff;margin-top:10px}
+.delivery{background:#292c32;border:1px solid #454950;border-radius:10px;padding:12px;color:#eee;line-height:1.5}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999}
+.modal-overlay.hidden{display:none}
+.modal-box{position:relative;width:100%;max-width:430px;background:#202229;border:2px solid #ff9800;border-radius:18px;padding:28px 22px 22px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.65)}
+.modal-box h2{color:#ffb13b;margin:8px 28px 14px}
+.modal-box p{line-height:1.6;color:#f1f1f1;margin:10px 0}
+.modal-icon{font-size:38px}
+.warning-id{display:block;margin:14px 0;padding:14px 10px;border:2px solid #ffb13b;border-radius:12px;background:#111318;color:#fff;font-size:clamp(28px,8vw,40px);font-weight:900;letter-spacing:2px;overflow-wrap:anywhere}
+.social-links{position:fixed;right:12px;bottom:12px;z-index:100;display:flex;gap:9px;align-items:center}.social-links a{display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:999px;background:#24262d;border:1px solid #555;color:#fff;text-decoration:none;font-size:13px;font-weight:bold;box-shadow:0 4px 16px #0008}.social-links a:focus{outline:2px solid #ffb13b;outline-offset:3px}.social-links svg{width:18px;height:18px;fill:currentColor}@media(max-width:380px){.social-links{right:8px;bottom:8px;gap:6px}.social-links a{padding:9px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<div id="idWarning" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
+  <div class="modal-box">
+    <div class="modal-icon">⚠️</div>
+    <h2 id="warningTitle">¡OJO! REVISA TU ID</h2>
+    <p>Tu ID de jugador:</p>
+    <div id="warningPlayerId" class="warning-id">—</div>
+    <p>Revisa muy bien el ID de tu cuenta de Free Fire antes de realizar el pago. Asegúrate de que esté escrito correctamente.</p>
+    <p><strong>WIWI STORE no se hace responsable por errores al ingresar o digitar el ID de jugador.</strong></p>
+    <button id="acceptWarning" type="button">ACEPTO</button>
+  </div>
+</div>
+<div class="wrap">
+<header>
+  <h1>WIWI STORE</h1>
+  <p class="sub">Recargas Free Fire</p>
+</header>
+
+<div class="card">
+  <h2>Paquetes disponibles</h2>
+  <div class="package"><span>💎 100 diamantes</span><span class="price">$3.200 COP</span></div>
+  <div class="package"><span>💎 310 diamantes</span><span class="price">$11.500 COP</span></div>
+  <div class="package"><span>💎 520 diamantes</span><span class="price">$23.500 COP</span></div>
+</div>
+
+<div class="card">
+  <h2>Realizar pedido</h2>
+  <form id="orderForm">
+    <label for="player">ID de jugador de Free Fire</label>
+    <input id="player" name="player" type="text" maxlength="30" required
+      placeholder="Escribe tu ID de jugador" autocomplete="off">
+
+    <label for="package">Selecciona tu paquete</label>
+    <select id="package" name="package" required>
+      <option value="">Selecciona un paquete</option>
+      <option value="100x" data-price="3200">100 diamantes — $3.200 COP</option>
+      <option value="310x" data-price="11500">310 diamantes — $11.500 COP</option>
+      <option value="520x" data-price="23500">520 diamantes — $23.500 COP</option>
+    </select>
+
+    <label for="payment">Método de pago</label>
+    <select id="payment" name="payment" required>
+      <option value="">Selecciona cómo pagarás</option>
+      <option value="Nequi">Nequi — transferencia</option>
+    </select>
+
+    <p id="summary" class="note">Selecciona un paquete para ver el total.</p>
+    <button id="submitButton" type="submit">PROCEDER AL PAGO</button>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section id="paymentDetails" class="paybox hidden" aria-live="polite">
+      <h3>💜 Realiza tu transferencia por Nequi</h3>
+      <p class="note">Envía exactamente el total de tu pedido al siguiente número:</p>
+      <p class="paynumber">300 329 4170</p>
+      <p>Titular: <strong>EM**** LAR***</strong></p>
+      <button id="copyNumber" class="secondary" type="button">COPIAR NÚMERO DE NEQUI</button>
+      <p id="copyMessage" class="note" role="status"></p>
+      <p class="note"><strong>Importante:</strong> verifica que el destinatario y el valor coincidan antes de transferir. Después de pagar, guarda el comprobante y espera la verificación del pedido. No envíes tu clave, PIN ni códigos.</p>
+      <p id="paymentTotal"><strong>Total:</strong> —</p>
+      <p id="orderReference" class="note"></p>
+      <p class="note">Tu pedido queda pendiente hasta que el administrador confirme que recibió el dinero. Los diamantes se envían después de esa verificación.</p>
+      <button id="paidButton" type="button">YA REALICÉ EL PAGO</button>
+      <div id="paidNotice" class="delivery hidden" role="status" aria-live="polite">
+        <strong>⏳ ¡Gracias por tu compra!</strong><br>
+        Después de verificar el ID del jugador y confirmar el pago, se realizará la entrega de los diamantes.<br>
+        Normalmente, tu pedido puede tardar de 30 a 40 minutos después de esa verificación.
+        <p class="note">Tu pedido seguirá pendiente hasta que el administrador confirme la recepción del dinero. Este botón solo avisa que realizaste la transferencia; no confirma automáticamente el pago.</p>
+      </div>
+    </section>
+  </form>
+</div>
+
+<p class="note">Por ahora se acepta transferencia manual por Nequi. La página registra el pedido, pero no verifica automáticamente la transferencia ni procesa pagos. PayPal y PSE se podrán agregar más adelante.</p>
+</div>
+
+<nav class="social-links" aria-label="Redes sociales oficiales de WIWI STORE">
+  <a href="https://www.tiktok.com/@wiwi.store3?_r=1&amp;_t=ZS-9CbsaDymdCG" target="_blank" rel="noopener noreferrer" aria-label="TikTok de WIWI STORE">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 7.2a6.8 6.8 0 0 1-4.2-1.5v9.1a6.1 6.1 0 1 1-5.3-6.1v3.2a2.9 2.9 0 1 0 2.1 2.8V2.5h3.2c.2 2.1 1.8 3.8 4.2 4.1v.6z"/></svg>
+    TikTok
+  </a>
+  <a href="https://youtube.com/@wiwi.store3?si=NUDBPxqpngscAsiM" target="_blank" rel="noopener noreferrer" aria-label="YouTube de WIWI STORE">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.7V8.3l6.3 3.7z"/></svg>
+    YouTube
+  </a>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAYouq4iMbiga6IjVu6KTkjs0zOmuzRfLw",
+  authDomain: "wiwi-store-c1626.firebaseapp.com",
+  projectId: "wiwi-store-c1626",
+  storageBucket: "wiwi-store-c1626.firebasestorage.app",
+  messagingSenderId: "592225935006",
+  appId: "1:592225935006:web:ed10f67976980abb23258f",
+  measurementId: "G-NHW3JE370W"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const form = document.getElementById("orderForm");
+const packageSelect = document.getElementById("package");
+const summary = document.getElementById("summary");
+const message = document.getElementById("message");
+const submitButton = document.getElementById("submitButton");
+
+packageSelect.addEventListener("change", () => {
+  const selected = packageSelect.options[packageSelect.selectedIndex];
+  const price = selected.dataset.price;
+  summary.textContent = price
+    ? "Total de tu pedido: $" + Number(price).toLocaleString("es-CO") + " COP"
+    : "Selecciona un paquete para ver el total.";
+});
+
+const paymentDetails = document.getElementById("paymentDetails");
+const paymentTotal = document.getElementById("paymentTotal");
+const orderReference = document.getElementById("orderReference");
+const copyNumber = document.getElementById("copyNumber");
+const copyMessage = document.getElementById("copyMessage");
+const paidButton = document.getElementById("paidButton");
+const paidNotice = document.getElementById("paidNotice");
+
+// Mostrar el tiempo estimado solo cuando el cliente indique que ya pagó.
+paidButton.addEventListener("click", () => {
+  paidNotice.classList.remove("hidden");
+  paidButton.disabled = true;
+  paidButton.textContent = "PAGO REPORTADO";
+  paidNotice.scrollIntoView({behavior: "smooth", block: "center"});
+});
+
+// Mostrar la advertencia solo al intentar proceder al pago y continuar al aceptarla.
+const idWarning = document.getElementById("idWarning");
+let pendingOrder = false;
+document.getElementById("acceptWarning").addEventListener("click", async () => {
+  idWarning.classList.add("hidden");
+  if (pendingOrder) {
+    pendingOrder = false;
+    await registerOrder();
+  }
+});
+
+copyNumber.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText("3003294170");
+    copyMessage.textContent = "Número copiado. Abre Nequi y realiza la transferencia.";
+  } catch (error) {
+    copyMessage.textContent = "No se pudo copiar automáticamente. Escribe el número 3003294170 en Nequi.";
+  }
+});
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  message.textContent = "";
+  pendingOrder = true;
+  document.getElementById("warningPlayerId").textContent = document.getElementById("player").value.trim() || "—";
+  idWarning.classList.remove("hidden");
+});
+
+async function registerOrder() {
+  message.textContent = "";
+  paymentDetails.classList.add("hidden");
+  paidNotice.classList.add("hidden");
+  paidButton.disabled = false;
+  paidButton.textContent = "YA REALICÉ EL PAGO";
+
+  const player = document.getElementById("player").value.trim();
+  const selected = packageSelect.options[packageSelect.selectedIndex];
+  const packageName = packageSelect.value;
+  const price = Number(selected.dataset.price);
+  const payment = document.getElementById("payment").value;
+
+  if (!player || player.length > 30 || !packageName || !price || payment !== "Nequi") {
+    message.textContent = "Revisa el ID, el paquete y selecciona Nequi.";
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "REGISTRANDO PEDIDO...";
+  message.textContent = "Registrando tu pedido. Aún no has realizado el pago.";
+
+  try {
+    const docRef = await db.collection("orders").add({
+      player: player,
+      package: packageName,
+      price: price,
+      payment: payment,
+      status: "Pendiente",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    paymentTotal.innerHTML = "<strong>Total que debes transferir:</strong> $" + price.toLocaleString("es-CO") + " COP";
+    orderReference.textContent = "Referencia de tu pedido: " + docRef.id;
+    paymentDetails.classList.remove("hidden");
+    message.textContent = "Pedido registrado. Ahora realiza la transferencia por Nequi; el pedido queda pendiente de verificación.";
+    paymentDetails.scrollIntoView({behavior: "smooth", block: "start"});
+  } catch (error) {
+    console.error(error);
+    message.textContent =
+      "No se pudo registrar el pedido: " + (error.message || "Error desconocido") +
+      "\nComprueba las reglas de Firestore y que la colección orders esté disponible.";
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "PROCEDER AL PAGO";
+  }
+}
+</script>
+</body>
+</html>
