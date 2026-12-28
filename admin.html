@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>WIWI STORE · Administración</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--panel2:#1a2540;--line:#293653;--text:#f4f6ff;--muted:#9ca9c5;--purple:#9b75ff;--green:#35c98a;--red:#ff6d7a;--yellow:#ffc96b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172342 0,#0b1020 55%);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);min-height:100vh}
+.wrap{max-width:1200px;margin:auto;padding:24px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#a77bff,#5c43c8);display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 8px 28px #8c64ff44}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--muted);font-size:12px}
+.card{background:linear-gradient(150deg,#17213a,#11192c);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 40px #0003}.login{max-width:420px;margin:9vh auto}.login h2{margin:0 0 5px}.sub{color:var(--muted);margin:0 0 20px;font-size:13px}label{display:block;color:#c6cfe3;font-size:12px;margin:12px 0 6px}input,select,button{font:inherit}input,select{width:100%;padding:12px 13px;background:#0d1528;color:var(--text);border:1px solid var(--line);border-radius:10px;outline:none}input:focus,select:focus{border-color:var(--purple)}button{border:0;border-radius:10px;padding:11px 15px;background:var(--purple);color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:#263451;color:#e3eaff}.danger{background:#532b3a;color:#ffdce1}.hidden{display:none!important}.msg{font-size:13px;color:var(--yellow);min-height:20px;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat{background:#141e34;border:1px solid var(--line);border-radius:14px;padding:16px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:5px}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}.toolbar input{flex:1;min-width:190px}.toolbar select{width:auto;min-width:150px}.tablebox{overflow:auto;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;min-width:820px;background:#111a2d}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid #25314b;font-size:13px}th{color:#aebbd5;background:#18233b;font-size:11px;text-transform:uppercase;letter-spacing:.06em}td small{display:block;color:var(--muted);margin-top:3px}.status{display:inline-block;border-radius:30px;padding:4px 9px;font-size:11px;background:#293653}.pending{color:#ffd58a;background:#493a24}.paid{color:#8ce9bd;background:#174332}.processing{color:#a9caff;background:#203d64}.completed{color:#9be6c2;background:#174332}.rejected{color:#ff9da7;background:#4b2731}.rowactions{display:flex;gap:6px;align-items:center}.rowactions select{min-width:125px;padding:7px}.empty{text-align:center;color:var(--muted);padding:30px}.foot{color:var(--muted);font-size:12px;margin-top:15px}.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.headrow h2{font-size:17px;margin:0}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:12px;padding:9px 12px}@media(max-width:700px){.wrap{padding:16px 12px 40px}.stats{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:22px}.top{align-items:flex-start}.pill{font-size:10px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">W</div><div><h1>WIWI STORE</h1><p>Panel privado de administración</p></div></div><span class="pill">ACCESO ADMINISTRATIVO</span></header>
+<section id="loginView" class="card login"><h2>Iniciar sesión</h2><p class="sub">Ingresa con el correo y la contraseña del administrador.</p>
+<form id="loginForm"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required placeholder="admin@..."><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"><div style="margin-top:18px"><button id="loginBtn" style="width:100%">Entrar al panel</button></div></form><div id="loginMsg" class="msg" role="status"></div></section>
+<section id="appView" class="hidden">
+<div class="headrow"><div><h2>Resumen de pedidos</h2><p class="sub" style="margin:3px 0 0">Pedidos registrados en Supabase.</p></div><div class="tools"><button class="secondary" id="exportBtn">Descargar copia</button><button class="secondary" id="refreshBtn">Actualizar</button><button class="danger" id="logoutBtn">Cerrar sesión</button></div></div>
+<div class="stats"><div class="stat"><span>Total de pedidos</span><strong id="totalCount">0</strong></div><div class="stat"><span>Pendientes</span><strong id="pendingCount">0</strong></div><div class="stat"><span>Pagados</span><strong id="paidCount">0</strong></div><div class="stat"><span>Completados</span><strong id="doneCount">0</strong></div></div>
+<div class="card"><div class="headrow"><h2>Historial de pedidos</h2><span class="pill" id="syncLabel">Conectando…</span></div>
+<div class="toolbar"><input id="search" placeholder="Buscar por ID de jugador o número de pedido"><select id="statusFilter"><option value="">Todos los estados</option><option value="pending">Pendiente</option><option value="paid">Pagado</option><option value="processing">Procesando</option><option value="completed">Completado</option><option value="rejected">Rechazado</option></select><select id="methodFilter"><option value="">Todos los pagos</option><option>Nequi</option><option>Daviplata</option><option>Bancolombia</option><option>PSE</option></select></div>
+<div class="tablebox"><table><thead><tr><th>Pedido</th><th>Jugador</th><th>Paquete</th><th>Precio</th><th>Pago</th><th>Fecha</th><th>Estado / acción</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7" class="empty">Cargando pedidos…</td></tr></tbody></table></div><p class="foot">Los estados de pago deben actualizarse manualmente después de verificar el comprobante en la cuenta receptora. Este panel no confirma transferencias automáticamente.</p></div>
+</section>
+</div>
+<script>
+(() => {
+ const SUPABASE_URL = 'https://aerwmutysgoyeohrutrm.supabase.co';
+ const SUPABASE_KEY = 'sb_publishable_NAVcAmmv11QUlgwzanEkiQ_77G2bMnP';
+ const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const $ = id => document.getElementById(id);
+ let orders = [], channel = null;
+ const names = {pending:'Pendiente',paid:'Pagado',processing:'Procesando',completed:'Completado',rejected:'Rechazado'};
+ const money = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n||0);
+ const safe = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const date = s => s ? new Date(s).toLocaleString('es-CO') : '—';
+ function showLogin(){ $('loginView').classList.remove('hidden');$('appView').classList.add('hidden'); }
+ function showApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden'); }
+ async function loadOrders(){
+   $('syncLabel').textContent='Actualizando…';
+   const {data,error}=await db.from('orders').select('id,player_id,package_name,price_cop,payment_method,status,created_at,customer_name,reference').order('created_at',{ascending:false}).limit(1000);
+   if(error){$('syncLabel').textContent='Error de conexión';$('ordersBody').innerHTML='<tr><td colspan="7" class="empty">'+safe(error.message)+'</td></tr>';return;}
+   orders=data||[]; render(); $('syncLabel').textContent='Sincronizado';
+ }
+ function render(){
+   $('totalCount').textContent=orders.length;
+   $('pendingCount').textContent=orders.filter(o=>o.status==='pending').length;
+   $('paidCount').textContent=orders.filter(o=>o.status==='paid').length;
+   $('doneCount').textContent=orders.filter(o=>o.status==='completed').length;
+   const q=$('search').value.trim().toLowerCase(), st=$('statusFilter').value, method=$('methodFilter').value;
+   const rows=orders.filter(o=>(!q||String(o.player_id).toLowerCase().includes(q)||String(o.id).includes(q))&&(!st||o.status===st)&&(!method||o.payment_method===method));
+   if(!rows.length){$('ordersBody').innerHTML='<tr><td colspan="7" class="empty">No hay pedidos que coincidan.</td></tr>';return;}
+   $('ordersBody').innerHTML=rows.map(o=>'<tr><td>#'+safe(o.id)+(o.customer_name?'<small>'+safe(o.customer_name)+'</small>':'')+'</td><td><strong>'+safe(o.player_id)+'</strong>'+(o.reference?'<small>Ref: '+safe(o.reference)+'</small>':'')+'</td><td>'+safe(o.package_name)+'</td><td>'+money(o.price_cop)+'</td><td>'+safe(o.payment_method)+'</td><td>'+date(o.created_at)+'</td><td><div class="rowactions"><span class="status '+safe(o.status)+'">'+safe(names[o.status]||o.status)+'</span><select aria-label="Cambiar estado pedido '+safe(o.id)+'" data-status="'+safe(o.id)+'"><option value="pending" '+(o.status==='pending'?'selected':'')+'>Pendiente</option><option value="paid" '+(o.status==='paid'?'selected':'')+'>Pagado</option><option value="processing" '+(o.status==='processing'?'selected':'')+'>Procesando</option><option value="completed" '+(o.status==='completed'?'selected':'')+'>Completado</option><option value="rejected" '+(o.status==='rejected'?'selected':'')+'>Rechazado</option></select></div></td></tr>').join('');
+ }
+ async function changeStatus(id,status){
+   const {data,error}=await db.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id).select('id,status').maybeSingle();
+   if(error){alert('No se pudo cambiar el estado: '+error.message);await loadOrders();return;}
+   if(!data){alert('No se aplicó el cambio. Verifica los permisos de administrador (RLS).');await loadOrders();return;}
+   await loadOrders();
+ }
+ $('ordersBody').addEventListener('change',e=>{const id=e.target.dataset.status;if(id)changeStatus(id,e.target.value);});
+ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMsg').textContent='Verificando…';
+   const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+   $('loginBtn').disabled=false;
+   if(error){$('loginMsg').textContent='No se pudo iniciar sesión: '+error.message;return;}
+   $('loginMsg').textContent='';await startApp();
+ });
+ async function startApp(){showApp();await loadOrders();if(channel)await db.removeChannel(channel);channel=db.channel('wiwi-orders-admin').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>loadOrders()).subscribe();}
+ $('logoutBtn').onclick=async()=>{if(channel){await db.removeChannel(channel);channel=null;}await db.auth.signOut();showLogin();};
+ $('refreshBtn').onclick=loadOrders;
+ $('search').oninput=render;$('statusFilter').onchange=render;$('methodFilter').onchange=render;
+ $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),orders},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wiwi-store-pedidos-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);};
+ db.auth.getSession().then(({data})=>{if(data.session)startApp();});
+})();
+</script>
+</body>
+</html>
