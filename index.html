@@ -30,6 +30,11 @@ button:disabled{opacity:.6;cursor:wait}
 .modal-overlay.hidden{display:none}
 .modal-box{position:relative;width:100%;max-width:430px;background:#202229;border:2px solid #ff9800;border-radius:18px;padding:28px 22px 22px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.65)}
 .modal-box h2{color:#ffb13b;margin:8px 28px 14px}
+.modal-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.modal-actions button{margin-top:0}
+.modal-edit{background:#454950;color:#fff}
+.dev-banner{max-width:520px;margin:12px auto 18px;padding:11px 14px;border:1px solid #ffb13b;border-radius:12px;background:#33250e;color:#ffe0a3;text-align:center;font-size:13px;line-height:1.45}
+.dev-banner strong{color:#ffbf55}
 .modal-box p{line-height:1.6;color:#f1f1f1;margin:10px 0}
 .modal-icon{font-size:38px}
 .warning-id{display:block;margin:14px 0;padding:14px 10px;border:2px solid #ffb13b;border-radius:12px;background:#111318;color:#fff;font-size:clamp(28px,8vw,40px);font-weight:900;letter-spacing:2px;overflow-wrap:anywhere}
@@ -45,9 +50,17 @@ button:disabled{opacity:.6;cursor:wait}
     <div id="warningPlayerId" class="warning-id">—</div>
     <p>Revisa muy bien el ID de tu cuenta de Free Fire antes de realizar el pago. Asegúrate de que esté escrito correctamente.</p>
     <p><strong>WIWI STORE no se hace responsable por errores al ingresar o digitar el ID de jugador.</strong></p>
-    <button id="acceptWarning" type="button">ACEPTO</button>
+    <div class="modal-actions">
+      <button id="editPlayerId" class="modal-edit" type="button">✏️ EDITAR ID</button>
+      <button id="acceptWarning" type="button">CONFIRMAR ID Y CONTINUAR</button>
+    </div>
   </div>
 </div>
+<div class="dev-banner" role="status">
+  🚧 <strong>WIWI STORE está en desarrollo.</strong><br>
+  Estamos mejorando la experiencia. Verifica siempre los datos de tu pedido antes de transferir.
+</div>
+
 <div class="wrap">
 <header>
   <h1>WIWI STORE</h1>
@@ -83,7 +96,7 @@ button:disabled{opacity:.6;cursor:wait}
     </select>
 
     <p id="summary" class="note">Selecciona un paquete para ver el total.</p>
-    <button id="submitButton" type="submit">PROCEDER AL PAGO</button>
+    <button id="submitButton" type="submit">REVISAR ID Y CONTINUAR</button>
     <p id="message" role="status" aria-live="polite"></p>
     <section id="paymentDetails" class="paybox hidden" aria-live="polite">
       <h3>💜 Realiza tu transferencia por Nequi</h3>
@@ -170,6 +183,15 @@ paidButton.addEventListener("click", () => {
 // Mostrar la advertencia solo al intentar proceder al pago y continuar al aceptarla.
 const idWarning = document.getElementById("idWarning");
 let pendingOrder = false;
+document.getElementById("editPlayerId").addEventListener("click", () => {
+  pendingOrder = false;
+  idWarning.classList.add("hidden");
+  const playerInput = document.getElementById("player");
+  playerInput.focus();
+  playerInput.scrollIntoView({behavior: "smooth", block: "center"});
+  message.textContent = "Edita tu ID y vuelve a tocar «REVISAR ID Y CONTINUAR» para comprobarlo.";
+});
+
 document.getElementById("acceptWarning").addEventListener("click", async () => {
   idWarning.classList.add("hidden");
   if (pendingOrder) {
@@ -239,7 +261,7 @@ async function registerOrder() {
       "\nComprueba las reglas de Firestore y que la colección orders esté disponible.";
   } finally {
     submitButton.disabled = false;
-    submitButton.textContent = "PROCEDER AL PAGO";
+    submitButton.textContent = "REVISAR ID Y CONTINUAR";
   }
 }
 </script>
