@@ -134,21 +134,11 @@ button:disabled{opacity:.6;cursor:wait}
   </a>
 </nav>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAYouq4iMbiga6IjVu6KTkjs0zOmuzRfLw",
-  authDomain: "wiwi-store-c1626.firebaseapp.com",
-  projectId: "wiwi-store-c1626",
-  storageBucket: "wiwi-store-c1626.firebasestorage.app",
-  messagingSenderId: "592225935006",
-  appId: "1:592225935006:web:ed10f67976980abb23258f",
-  measurementId: "G-NHW3JE370W"
-};
-
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
+const SUPABASE_URL = "https://aerwmutysgoyeohrutrm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NAVcAmmv11QUlgwzanEkiQ_77G2bMnP";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const form = document.getElementById("orderForm");
 const packageSelect = document.getElementById("package");
@@ -226,11 +216,12 @@ async function registerOrder() {
 
   const player = document.getElementById("player").value.trim();
   const selected = packageSelect.options[packageSelect.selectedIndex];
-  const packageName = packageSelect.value;
+  const packageValue = packageSelect.value;
+  const packageName = selected.textContent.split("—")[0].trim();
   const price = Number(selected.dataset.price);
   const payment = document.getElementById("payment").value;
 
-  if (!player || player.length > 30 || !packageName || !price || payment !== "Nequi") {
+  if (!player || player.length > 40 || !packageValue || !price || payment !== "Nequi") {
     message.textContent = "Revisa el ID, el paquete y selecciona Nequi.";
     return;
   }
@@ -240,17 +231,20 @@ async function registerOrder() {
   message.textContent = "Registrando tu pedido. Aún no has realizado el pago.";
 
   try {
-    const docRef = await db.collection("orders").add({
-      player: player,
-      package: packageName,
-      price: price,
-      payment: payment,
-      status: "Pendiente",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    const orderRef = "WIWI-" + Date.now().toString(36).toUpperCase();
+    const { error } = await db.from("orders").insert({
+      player_id: player,
+      package_name: packageName,
+      price_cop: price,
+      payment_method: payment,
+      status: "pending",
+      reference: orderRef
     });
 
+    if (error) throw error;
+
     paymentTotal.innerHTML = "<strong>Total que debes transferir:</strong> $" + price.toLocaleString("es-CO") + " COP";
-    orderReference.textContent = "Referencia de tu pedido: " + docRef.id;
+    orderReference.textContent = "Referencia de tu pedido: " + orderRef;
     paymentDetails.classList.remove("hidden");
     message.textContent = "Pedido registrado. Ahora realiza la transferencia por Nequi; el pedido queda pendiente de verificación.";
     paymentDetails.scrollIntoView({behavior: "smooth", block: "start"});
@@ -258,7 +252,7 @@ async function registerOrder() {
     console.error(error);
     message.textContent =
       "No se pudo registrar el pedido: " + (error.message || "Error desconocido") +
-      "\nComprueba las reglas de Firestore y que la colección orders esté disponible.";
+      "\nComprueba la conexión con Supabase y las políticas de acceso.";
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = "REVISAR ID Y CONTINUAR";
