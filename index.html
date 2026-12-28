@@ -38,10 +38,18 @@ button:disabled{opacity:.6;cursor:wait}
 .modal-box p{line-height:1.6;color:#f1f1f1;margin:10px 0}
 .modal-icon{font-size:38px}
 .warning-id{display:block;margin:14px 0;padding:14px 10px;border:2px solid #ffb13b;border-radius:12px;background:#111318;color:#fff;font-size:clamp(28px,8vw,40px);font-weight:900;letter-spacing:2px;overflow-wrap:anywhere}
-.social-links{position:fixed;right:12px;bottom:12px;z-index:100;display:flex;gap:9px;align-items:center}.social-links a{display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:999px;background:#24262d;border:1px solid #555;color:#fff;text-decoration:none;font-size:13px;font-weight:bold;box-shadow:0 4px 16px #0008}.social-links a:focus{outline:2px solid #ffb13b;outline-offset:3px}.social-links svg{width:18px;height:18px;fill:currentColor}@media(max-width:380px){.social-links{right:8px;bottom:8px;gap:6px}.social-links a{padding:9px 10px;font-size:12px}}
+.social-links{position:fixed;right:12px;bottom:12px;z-index:100;display:flex;gap:9px;align-items:center}
+.social-links a{display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:999px;background:#24262d;border:1px solid #555;color:#fff;text-decoration:none;font-size:13px;font-weight:bold;box-shadow:0 4px 16px #0008}
+.social-links a:focus{outline:2px solid #ffb13b;outline-offset:3px}
+.social-links svg{width:18px;height:18px;fill:currentColor}
+@media(max-width:380px){
+  .social-links{right:8px;bottom:8px;gap:6px}
+  .social-links a{padding:9px 10px;font-size:12px}
+}
 </style>
 </head>
 <body>
+
 <div id="idWarning" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
   <div class="modal-box">
     <div class="modal-icon">⚠️</div>
@@ -56,6 +64,7 @@ button:disabled{opacity:.6;cursor:wait}
     </div>
   </div>
 </div>
+
 <div class="dev-banner" role="status">
   🚧 <strong>WIWI STORE está en desarrollo.</strong><br>
   Estamos mejorando la experiencia. Verifica siempre los datos de tu pedido antes de transferir.
@@ -76,7 +85,31 @@ button:disabled{opacity:.6;cursor:wait}
 
 <div class="card">
   <h2>Realizar pedido</h2>
+
   <form id="orderForm">
+
+    <h3>Datos para recibir tu pedido</h3>
+
+    <label for="customerName">Nombre completo</label>
+    <input id="customerName" name="customer_name" type="text"
+      maxlength="100" required placeholder="Escribe tu nombre"
+      autocomplete="name">
+
+    <label for="customerPhone">WhatsApp (opcional)</label>
+    <input id="customerPhone" name="customer_phone" type="tel"
+      maxlength="30" placeholder="+57 300 000 0000"
+      autocomplete="tel">
+
+    <label for="customerEmail">Correo electrónico (opcional)</label>
+    <input id="customerEmail" name="customer_email" type="email"
+      maxlength="254" placeholder="tucorreo@ejemplo.com"
+      autocomplete="email">
+
+    <p class="note">
+      Escribe tu WhatsApp o tu correo electrónico. Puedes proporcionar ambos.
+      Necesitamos al menos uno para enviarte la información de tu pedido.
+    </p>
+
     <label for="player">ID de jugador de Free Fire</label>
     <input id="player" name="player" type="text" maxlength="30" required
       placeholder="Escribe tu ID de jugador" autocomplete="off">
@@ -96,20 +129,28 @@ button:disabled{opacity:.6;cursor:wait}
     </select>
 
     <p id="summary" class="note">Selecciona un paquete para ver el total.</p>
+
     <button id="submitButton" type="submit">REVISAR ID Y CONTINUAR</button>
     <p id="message" role="status" aria-live="polite"></p>
+
     <section id="paymentDetails" class="paybox hidden" aria-live="polite">
       <h3>💜 Realiza tu transferencia por Nequi</h3>
       <p class="note">Envía exactamente el total de tu pedido al siguiente número:</p>
       <p class="paynumber">300 329 4170</p>
       <p>Titular: <strong>EM**** LAR***</strong></p>
+
       <button id="copyNumber" class="secondary" type="button">COPIAR NÚMERO DE NEQUI</button>
       <p id="copyMessage" class="note" role="status"></p>
+
       <p class="note"><strong>Importante:</strong> verifica que el destinatario y el valor coincidan antes de transferir. Después de pagar, guarda el comprobante y espera la verificación del pedido. No envíes tu clave, PIN ni códigos.</p>
+
       <p id="paymentTotal"><strong>Total:</strong> —</p>
       <p id="orderReference" class="note"></p>
+
       <p class="note">Tu pedido queda pendiente hasta que el administrador confirme que recibió el dinero. Los diamantes se envían después de esa verificación.</p>
+
       <button id="paidButton" type="button">YA REALICÉ EL PAGO</button>
+
       <div id="paidNotice" class="delivery hidden" role="status" aria-live="polite">
         <strong>⏳ ¡Gracias por tu compra!</strong><br>
         Después de verificar el ID del jugador y confirmar el pago, se realizará la entrega de los diamantes.<br>
@@ -162,7 +203,6 @@ const copyMessage = document.getElementById("copyMessage");
 const paidButton = document.getElementById("paidButton");
 const paidNotice = document.getElementById("paidNotice");
 
-// Mostrar el tiempo estimado solo cuando el cliente indique que ya pagó.
 paidButton.addEventListener("click", () => {
   paidNotice.classList.remove("hidden");
   paidButton.disabled = true;
@@ -170,9 +210,9 @@ paidButton.addEventListener("click", () => {
   paidNotice.scrollIntoView({behavior: "smooth", block: "center"});
 });
 
-// Mostrar la advertencia solo al intentar proceder al pago y continuar al aceptarla.
 const idWarning = document.getElementById("idWarning");
 let pendingOrder = false;
+
 document.getElementById("editPlayerId").addEventListener("click", () => {
   pendingOrder = false;
   idWarning.classList.add("hidden");
@@ -202,8 +242,35 @@ copyNumber.addEventListener("click", async () => {
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   message.textContent = "";
+
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+  const emailInput = document.getElementById("customerEmail");
+  const email = emailInput.value.trim();
+
+  if (!name) {
+    message.textContent = "Escribe tu nombre para identificar tu pedido.";
+    document.getElementById("customerName").focus();
+    return;
+  }
+
+  if (!phone && !email) {
+    message.textContent = "Escribe tu WhatsApp o tu correo electrónico.";
+    document.getElementById("customerPhone").focus();
+    return;
+  }
+
+  if (email && !emailInput.checkValidity()) {
+    message.textContent = "Revisa que tu correo esté escrito correctamente.";
+    emailInput.focus();
+    return;
+  }
+
+  if (!form.reportValidity()) return;
+
   pendingOrder = true;
-  document.getElementById("warningPlayerId").textContent = document.getElementById("player").value.trim() || "—";
+  document.getElementById("warningPlayerId").textContent =
+    document.getElementById("player").value.trim() || "—";
   idWarning.classList.remove("hidden");
 });
 
@@ -214,12 +281,26 @@ async function registerOrder() {
   paidButton.disabled = false;
   paidButton.textContent = "YA REALICÉ EL PAGO";
 
+  const customerName = document.getElementById("customerName").value.trim();
+  const customerPhone = document.getElementById("customerPhone").value.trim();
+  const customerEmail = document.getElementById("customerEmail").value.trim().toLowerCase();
+
   const player = document.getElementById("player").value.trim();
   const selected = packageSelect.options[packageSelect.selectedIndex];
   const packageValue = packageSelect.value;
   const packageName = selected.textContent.split("—")[0].trim();
   const price = Number(selected.dataset.price);
   const payment = document.getElementById("payment").value;
+
+  if (!customerName || (!customerPhone && !customerEmail)) {
+    message.textContent = "Escribe tu nombre y al menos un medio de contacto.";
+    return;
+  }
+
+  if (customerEmail && !document.getElementById("customerEmail").checkValidity()) {
+    message.textContent = "Revisa que tu correo esté escrito correctamente.";
+    return;
+  }
 
   if (!player || player.length > 40 || !packageValue || !price || payment !== "Nequi") {
     message.textContent = "Revisa el ID, el paquete y selecciona Nequi.";
@@ -232,13 +313,17 @@ async function registerOrder() {
 
   try {
     const orderRef = "WIWI-" + Date.now().toString(36).toUpperCase();
+
     const { error } = await db.from("orders").insert({
       player_id: player,
       package_name: packageName,
       price_cop: price,
       payment_method: payment,
       status: "pending",
-      reference: orderRef
+      reference: orderRef,
+      customer_name: customerName,
+      customer_phone: customerPhone || null,
+      customer_email: customerEmail || null
     });
 
     if (error) throw error;
@@ -248,6 +333,7 @@ async function registerOrder() {
     paymentDetails.classList.remove("hidden");
     message.textContent = "Pedido registrado. Ahora realiza la transferencia por Nequi; el pedido queda pendiente de verificación.";
     paymentDetails.scrollIntoView({behavior: "smooth", block: "start"});
+
   } catch (error) {
     console.error(error);
     message.textContent =
